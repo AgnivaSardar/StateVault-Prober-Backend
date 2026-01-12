@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  juiceshop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "3000:3000"
+    networks:
+      - statevault-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: statevault
+      POSTGRES_PASSWORD: statevault_secret
+      POSTGRES_DB: statevault_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - statevault-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U statevault"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  statevault-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
